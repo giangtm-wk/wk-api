@@ -60,8 +60,14 @@ export class UsersService {
   async update(id: number, updateUserDto: UpdateUserDto) {
     const user = await this.userRepository.findOneBy({ id });
     if (!user) throw new NotFoundException();
-    Object.assign(user, updateUserDto); // merge vào object entity
-    return this.userRepository.save(user);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { email, ...updateData } = updateUserDto;
+    const dataToUpdate = { ...updateData };
+    if (updateUserDto.password) {
+      dataToUpdate.password = await bcrypt.hash(updateUserDto.password, 10);
+    }
+    Object.assign(user, dataToUpdate); // merge vào object entity
+    return plainToInstance(User, await this.userRepository.save(user));
   }
 
   async remove(id: number): Promise<void> {

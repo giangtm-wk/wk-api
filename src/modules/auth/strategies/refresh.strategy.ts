@@ -16,6 +16,6 @@ export class RefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
   }
 
   validate(payload: { sub: string; email: string; roles: string[] }) {
-    return { userId: payload.sub, email: payload.email, roles: payload.roles } as RefreshAuthDto;
+    return { sub: payload.sub, email: payload.email, roles: payload.roles } as RefreshAuthDto;
   }
 }

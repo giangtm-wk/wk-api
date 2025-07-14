@@ -1,5 +1,6 @@
-import { IsEmail, IsEnum, IsNotEmpty, IsOptional, MaxLength, MinLength } from 'class-validator';
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, MaxLength, MinLength } from 'class-validator';
 import { UserStatus } from '../enum/user-status.enum';
+import { UserRole } from '../enum/user-role.enum';
 
 export class CreateUserDto {
   @IsNotEmpty()
@@ -16,6 +17,11 @@ export class CreateUserDto {
   @MinLength(6)
   @MaxLength(20)
   password: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsEnum(UserRole, { each: true })
+  roles: UserRole[];
 
   @IsOptional()
   @IsEnum(UserStatus)

@@ -1,5 +1,5 @@
 export class RefreshAuthDto {
-  userId: string;
+  sub: string;
   email: string;
   roles: string[];
   refreshToken: string;

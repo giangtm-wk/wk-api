@@ -1,6 +1,6 @@
-import { UserRole } from '../enum/user-role.enum';
 import { Exclude } from 'class-transformer';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { UserRole } from '../enum/user-role.enum';
 import { UserStatus } from '../enum/user-status.enum';
 
 @Entity()
@@ -27,4 +27,10 @@ export class User {
 
   @Column('enum', { enum: UserRole, array: true, default: [UserRole.USER] })
   roles: UserRole[];
+
+  @CreateDateColumn({ type: 'timestamp with time zone' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ type: 'timestamp with time zone' })
+  updatedAt: Date;
 }

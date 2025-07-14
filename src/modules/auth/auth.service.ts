@@ -14,7 +14,6 @@ import { UserAuth } from './entities/user-auth.entity';
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   JWT_EXPIRES_IN: string;
-  JWT_REFRESH_EXPIRES_IN: string;
   JWT_REFRESH_SECRET: string;
 
   constructor(
@@ -24,12 +23,11 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
   ) {
-    this.JWT_EXPIRES_IN = this.configService.get<string>('JWT_EXPIRES_IN') || '15m';
-    this.JWT_REFRESH_EXPIRES_IN = this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '1d';
+    this.JWT_EXPIRES_IN = this.configService.get<string>('JWT_EXPIRES_IN', '15m');
     this.JWT_REFRESH_SECRET = this.configService.get<string>('JWT_REFRESH_SECRET') || 'super-refresh-secret';
   }
 
-  async login(loginAuthDto: LoginAuthDto) {
+  async login(loginAuthDto: LoginAuthDto, JWT_REFRESH_EXPIRES_IN: string) {
     const user = await this.userService.findByEmail(loginAuthDto.email);
     if (!user || user.status !== UserStatus.ACTIVE) return null;
 
@@ -43,7 +41,7 @@ export class AuthService {
     });
 
     const refreshToken = await this.jwtService.signAsync(payload, {
-      expiresIn: this.JWT_REFRESH_EXPIRES_IN,
+      expiresIn: JWT_REFRESH_EXPIRES_IN,
       secret: this.JWT_REFRESH_SECRET,
     });
 
@@ -63,13 +61,12 @@ export class AuthService {
         refreshTokenHash,
       });
     }
-
     return { accessToken, refreshToken };
   }
 
-  async refresh(refreshAuthDto: RefreshAuthDto) {
+  async refreshToken(refreshAuthDto: RefreshAuthDto, JWT_REFRESH_EXPIRES_IN: string) {
     const userAuth = await this.userAuthRepository.findOne({
-      where: { userId: +refreshAuthDto.userId },
+      where: { userId: +refreshAuthDto.sub },
     });
 
     if (!userAuth || !userAuth.refreshTokenHash) {
@@ -82,7 +79,7 @@ export class AuthService {
     }
 
     const payload = {
-      sub: refreshAuthDto.userId,
+      sub: refreshAuthDto.sub,
       email: refreshAuthDto.email,
       roles: refreshAuthDto.roles,
     };
@@ -92,7 +89,7 @@ export class AuthService {
     });
 
     const newRefreshToken = await this.jwtService.signAsync(payload, {
-      expiresIn: this.JWT_REFRESH_EXPIRES_IN,
+      expiresIn: JWT_REFRESH_EXPIRES_IN,
       secret: this.JWT_REFRESH_SECRET,
     });
 
